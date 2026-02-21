@@ -1,46 +1,90 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-<title>OpenAI Status Tracker</title>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OpenAI Status Monitor</title>
+
 <style>
+
 body{
-font-family: Arial;
+font-family: Arial, Helvetica, sans-serif;
 background:#0f172a;
 color:white;
 padding:40px;
 }
+
+h1{
+font-size:40px;
+margin-bottom:10px;
+}
+
+a{
+color:#60a5fa;
+}
+
+.container{
+margin-top:30px;
+}
+
 .card{
 background:#1e293b;
 padding:20px;
 border-radius:10px;
-margin-bottom:10px;
+margin-bottom:15px;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
 }
+
+.date{
+color:#94a3b8;
+font-size:14px;
+margin-top:6px;
+}
+
 </style>
 </head>
 
 <body>
 
 <h1>OpenAI Status Monitor</h1>
-<p>Live incidents from OpenAI</p>
+<p>
+Live incidents from OpenAI
+</p>
 
-<div id="status"></div>
+<div class="container" id="status">
+Loading incidents...
+</div>
 
 <script>
-fetch("https://status.openai.com/history.rss")
+
+const rssUrl = "https://status.openai.com/history.rss"
+
+const api =
+"https://api.allorigins.win/raw?url=" +
+encodeURIComponent(rssUrl)
+
+fetch(api)
+
 .then(res => res.text())
-.then(str => new window.DOMParser().parseFromString(str,"text/xml"))
+
+.then(str =>
+new window.DOMParser().parseFromString(str,"text/xml")
+)
+
 .then(data => {
 
 const items = data.querySelectorAll("item")
+
 let html = ""
 
-items.forEach(el => {
+Array.from(items).slice(0,10).forEach(el => {
 
 html += `
 <div class="card">
 <h3>${el.querySelector("title").textContent}</h3>
-<p>${el.querySelector("pubDate").textContent}</p>
+<p class="date">${el.querySelector("pubDate").textContent}</p>
 </div>
 `
 
@@ -49,6 +93,14 @@ html += `
 document.getElementById("status").innerHTML = html
 
 })
+
+.catch(err => {
+
+document.getElementById("status").innerHTML =
+"Failed to load status."
+
+})
+
 </script>
 
 </body>
