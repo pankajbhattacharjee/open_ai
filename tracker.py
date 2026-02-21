@@ -1,43 +1,65 @@
 import time
 import feedparser
-import re
+from bs4 import BeautifulSoup
 from datetime import datetime
 
-FEED_URL = "https://status.openai.com/history.atom"
+FEED_URL = "https://status.openai.com/history.rss"
 
-seen_ids = set()
 
-def clean_text(text):
-    text = re.sub('<.*?>', '', text)      # remove HTML
-    text = text.replace('\n', ' ')
-    text = re.sub('\s+', ' ', text)
-    return text.strip()
+def clean_html(html):
+    soup = BeautifulSoup(html, "html.parser")
+    return soup.get_text(" ", strip=True)
 
-def fetch_updates():
+
+def get_status(text):
+    if "Status:" in text:
+        return text.split("Status:")[1].strip()
+    return text
+
+
+def fetch_status():
     feed = feedparser.parse(FEED_URL)
+    results = []
 
     for entry in feed.entries:
-        if entry.id not in seen_ids:
-            seen_ids.add(entry.id)
 
-            timestamp = entry.updated
-            product = clean_text(entry.title)
-            status = clean_text(entry.summary)
+        title = entry.title
 
-            print(f"[{timestamp}] Product: {product}")
-            print(f"Status: {status}")
-            print()
+        published = datetime(*entry.published_parsed[:6]).strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
 
-def main():
-    print("Listening for OpenAI status updates...\n")
+        description = clean_html(entry.summary)
+        status = get_status(description)
+
+        results.append((published, title, status))
+
+    return results
+
+
+def run_tracker():
+    print("Monitoring OpenAI status...\n")
+
+    seen = set()
 
     while True:
-        try:
-            fetch_updates()
-            time.sleep(60)
-        except Exception as e:
-            print("Error:", e)
-            time.sleep(60)
+
+        incidents = fetch_status()
+
+        for published, product, status in incidents:
+
+            key = published + product
+
+            if key not in seen:
+                seen.add(key)
+
+                print("--------------------------------------------------")
+                print(f"[{published}] Product: {product}")
+                print(f"Status: {status}")
+                print("--------------------------------------------------\n")
+
+        time.sleep(60)
+
 
 if __name__ == "__main__":
-    main()
+    run_tracker()
