@@ -91,3 +91,9 @@ openai-status-tracker/
 ├── consolidated_tracker.py    # Main application file
 ├── README.md                  # This documentation
 └── requirements.txt           # Dependencies (optional)
+
+
+
+# DEPLOY Link
+https://open-ai-beta-mauve.vercel.app/
+
