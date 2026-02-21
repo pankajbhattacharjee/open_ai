@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>OpenAI Status Tracker</title>
+<meta charset="UTF-8">
+<style>
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+padding:40px;
+}
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>OpenAI Status Monitor</h1>
+<p>Live incidents from OpenAI</p>
+
+<div id="status"></div>
+
+<script>
+fetch("https://status.openai.com/history.rss")
+.then(res => res.text())
+.then(str => new window.DOMParser().parseFromString(str,"text/xml"))
+.then(data => {
+
+const items = data.querySelectorAll("item")
+let html = ""
+
+items.forEach(el => {
+
+html += `
+<div class="card">
+<h3>${el.querySelector("title").textContent}</h3>
+<p>${el.querySelector("pubDate").textContent}</p>
+</div>
+`
+
+})
+
+document.getElementById("status").innerHTML = html
+
+})
+</script>
+
+</body>
+</html>
